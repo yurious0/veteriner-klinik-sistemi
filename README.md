@@ -2,8 +2,8 @@
 
 * **Öğrenci Numarası:** B241210073
 * **Adı Soyadı:** Poyraz Efe Özcan
-* **Ders Grubu:** [DERS_GRUBUN]
-* **GitHub Bağlantısı:** [GITHUB_REPO_LINKIN]
+* **Ders Grubu:** B
+* **GitHub Bağlantısı:** https://github.com/yurious0/veteriner-klinik-sistemi
 
 ## Proje Hakkında
 Bu proje, 2026-2027 Güz Dönemi Web Programlama dersi kapsamında **ASP.NET Core MVC (.NET 10 LTS)** kullanılarak geliştirilen bir Veteriner Kliniği Randevu ve Hasta Takip Sistemidir.
