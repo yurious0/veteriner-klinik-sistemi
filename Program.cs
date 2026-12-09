@@ -1,9 +1,35 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using VeterinerKlinikSistemi.Data;
+using VeterinerKlinikSistemi.Models;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// 1) Veritabani: appsettings.json'daki baglanti cumlesi ile SQLite kullan
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlite(connectionString));
+
+// 2) Identity: kullanici ve rol yonetimi
+// Test/sunum kolayligi icin sifre kurallari basitlestirildi (en az 4 karakter)
+builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+    {
+        options.Password.RequiredLength = 4;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
+        options.User.RequireUniqueEmail = true;
+    })
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddDefaultTokenProviders();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+// 3) Uygulama acilirken veritabanini hazirla ve ornek verileri ekle
+await DbSeeder.SeedAsync(app.Services);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -16,6 +42,8 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+// Once kimlik dogrulama (kim?), sonra yetkilendirme (ne yapabilir?)
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
