@@ -24,11 +24,18 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
+// 3) Cookie ayarlari: giris yapmamis kullanici Login'e, yetkisi olmayan kullanici AccessDenied'a yonlendirilir
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Login";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+});
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// 3) Uygulama acilirken veritabanini hazirla ve ornek verileri ekle
+// 4) Uygulama acilirken veritabanini hazirla ve ornek verileri ekle
 await DbSeeder.SeedAsync(app.Services);
 
 // Configure the HTTP request pipeline.
