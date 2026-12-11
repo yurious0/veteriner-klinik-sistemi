@@ -30,7 +30,14 @@ namespace VeterinerKlinikSistemi.Data
             }
 
             // ---------- 2) Kullanicilar ----------
-            var admin = await KullaniciOlustur(userManager, "admin@klinik.com", "Admin123", "Sistem Yoneticisi", "Admin");
+            // Eski varsayilan admin hesabi (admin@klinik.com) varsa kaldirilir
+            var eskiAdmin = await userManager.FindByEmailAsync("admin@klinik.com");
+            if (eskiAdmin != null)
+            {
+                await userManager.DeleteAsync(eskiAdmin);
+            }
+
+            var admin = await KullaniciOlustur(userManager, "b241210073@sakarya.edu.tr", "saü", "Sistem Yoneticisi", "Admin");
             var vetKullanici = await KullaniciOlustur(userManager, "vet@klinik.com", "Vet123", "Dr. Ayse Yilmaz", "Veteriner");
             var musteri = await KullaniciOlustur(userManager, "musteri@klinik.com", "Musteri123", "Mehmet Demir", "Musteri");
 

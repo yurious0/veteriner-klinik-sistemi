@@ -1,0 +1,57 @@
+@model VeterinerKlinikSistemi.Models.Veteriner
+
+@* Create ve Edit sayfalarinin ortak form alanlari *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="AdSoyad" class="form-label"></label>
+        <input asp-for="AdSoyad" class="form-control" placeholder="Örn: Dr. Ayşe Yılmaz" />
+        <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="UzmanlikAlani" class="form-label"></label>
+        <input asp-for="UzmanlikAlani" class="form-control" placeholder="Örn: Cerrahi, Dahiliye, Egzotik Hayvanlar" />
+        <span asp-validation-for="UzmanlikAlani" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Biyografi" class="form-label"></label>
+    <textarea asp-for="Biyografi" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Biyografi" class="text-danger small"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="KlinikId" class="form-label"></label>
+        <select asp-for="KlinikId" asp-items="ViewBag.Klinikler" class="form-select">
+            <option value="">-- Klinik seçiniz --</option>
+        </select>
+        <span asp-validation-for="KlinikId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="MesaiBaslangic" class="form-label"></label>
+        <input asp-for="MesaiBaslangic" type="time" asp-format="{0:hh\:mm}" class="form-control" />
+        <span asp-validation-for="MesaiBaslangic" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 mb-3">
+        <label asp-for="MesaiBitis" class="form-label"></label>
+        <input asp-for="MesaiBitis" type="time" asp-format="{0:hh\:mm}" class="form-control" />
+        <span asp-validation-for="MesaiBitis" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="form-check form-switch mb-3">
+    <input asp-for="AktifMi" class="form-check-input" />
+    <label asp-for="AktifMi" class="form-check-label"></label>
+</div>
+
+<div class="mb-3">
+    <label asp-for="ApplicationUserId" class="form-label">Mevcut Bir Hesabı Bağla (isteğe bağlı)</label>
+    <select asp-for="ApplicationUserId" asp-items="ViewBag.Kullanicilar" class="form-select">
+        <option value="">-- Hesap bağlanmasın --</option>
+    </select>
+    <div class="form-text">Seçilen kullanıcıya otomatik olarak "Veteriner" rolü verilir.</div>
+    <span asp-validation-for="ApplicationUserId" class="text-danger small"></span>
+</div>

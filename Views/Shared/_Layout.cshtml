@@ -26,6 +26,23 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
                         </li>
+
+                        @* Yonetim menusu sadece Admin rolundeki kullanicilara gorunur *@
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-danger fw-semibold" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Yönetim Paneli
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Admin" asp-action="Index">Dashboard</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Klinik" asp-action="Index">Klinikler</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Veteriner" asp-action="Index">Veterinerler</a></li>
+                                </ul>
+                            </li>
+                        }
                     </ul>
 
                     <!-- Sag taraf: kullanici giris durumuna gore degisen menu -->
@@ -72,6 +89,21 @@
     </header>
     <div class="container">
         <main role="main" class="pb-3">
+            @* Islem sonrasi basari / hata bildirimleri (TempData) *@
+            @if (TempData["Basarili"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @TempData["Basarili"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["Hata"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    @TempData["Hata"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
             @RenderBody()
         </main>
     </div>

@@ -1,0 +1,94 @@
+@model VeterinerKlinikSistemi.Models.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<h2 class="mb-1">Yönetim Paneli</h2>
+<p class="text-muted mb-4">Sistemin genel özeti ve yönetim sayfalarına hızlı erişim.</p>
+
+<!-- Sistem ozeti sayilari -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card text-center border-primary h-100">
+            <div class="card-body">
+                <div class="display-6 fw-bold text-primary">@Model.KlinikSayisi</div>
+                <div class="text-muted">Klinik</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card text-center border-success h-100">
+            <div class="card-body">
+                <div class="display-6 fw-bold text-success">@Model.HizmetSayisi</div>
+                <div class="text-muted">Hizmet</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card text-center border-info h-100">
+            <div class="card-body">
+                <div class="display-6 fw-bold text-info">@Model.VeterinerSayisi</div>
+                <div class="text-muted">Veteriner</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card text-center border-secondary h-100">
+            <div class="card-body">
+                <div class="display-6 fw-bold text-secondary">@Model.EvcilHayvanSayisi</div>
+                <div class="text-muted">Kayıtlı Hayvan</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card text-center border-dark h-100">
+            <div class="card-body">
+                <div class="display-6 fw-bold">@Model.RandevuSayisi</div>
+                <div class="text-muted">Toplam Randevu</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="card text-center border-warning h-100">
+            <div class="card-body">
+                <div class="display-6 fw-bold text-warning">@Model.BekleyenRandevuSayisi</div>
+                <div class="text-muted">Bekleyen Randevu</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Yonetim sayfalarina hizli gecis kartlari -->
+<h4 class="mb-3">Hızlı Erişim</h4>
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Klinikler</h5>
+                <p class="card-text text-muted">Klinik bilgilerini ve çalışma saatlerini yönetin.</p>
+                <a asp-controller="Klinik" asp-action="Index" class="btn btn-outline-primary btn-sm">Listele</a>
+                <a asp-controller="Klinik" asp-action="Create" class="btn btn-primary btn-sm">Yeni Klinik</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Hizmetler</h5>
+                <p class="card-text text-muted">Muayene, aşı, kısırlaştırma gibi hizmetleri yönetin.</p>
+                <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-success btn-sm">Listele</a>
+                <a asp-controller="Hizmet" asp-action="Create" class="btn btn-success btn-sm">Yeni Hizmet</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">Veterinerler</h5>
+                <p class="card-text text-muted">Hekimleri, uzmanlık alanlarını ve mesai saatlerini yönetin.</p>
+                <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-info btn-sm">Listele</a>
+                <a asp-controller="Veteriner" asp-action="Create" class="btn btn-info btn-sm">Yeni Veteriner</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,70 @@
+@model IEnumerable<VeterinerKlinikSistemi.Models.Veteriner>
+@{
+    ViewData["Title"] = "Veterinerler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Veterinerler</h2>
+    <div>
+        <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary">Yönetim Paneli</a>
+        <a asp-action="Create" class="btn btn-info">+ Yeni Veteriner</a>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-secondary">Henüz kayıtlı veteriner bulunmuyor.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Uzmanlık Alanı</th>
+                    <th>Mesai Saatleri</th>
+                    <th>Klinik</th>
+                    <th>Giriş Hesabı</th>
+                    <th class="text-center">Durum</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var vet in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@vet.AdSoyad</td>
+                        <td>@vet.UzmanlikAlani</td>
+                        <td>@vet.MesaiBaslangic.ToString(@"hh\:mm") - @vet.MesaiBitis.ToString(@"hh\:mm")</td>
+                        <td>@vet.Klinik?.Ad</td>
+                        <td>
+                            @if (vet.ApplicationUser != null)
+                            {
+                                @vet.ApplicationUser.Email
+                            }
+                            else
+                            {
+                                <span class="text-muted">Hesap yok</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            @if (vet.AktifMi)
+                            {
+                                <span class="badge bg-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Pasif</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Edit" asp-route-id="@vet.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@vet.Id" class="btn btn-sm btn-danger">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

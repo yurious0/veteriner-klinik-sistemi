@@ -1,0 +1,40 @@
+@model VeterinerKlinikSistemi.Models.Veteriner
+@{
+    ViewData["Title"] = "Veteriner Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="card-title text-danger mb-3">Veteriner Sil</h3>
+                <p>Aşağıdaki veteriner kaydını silmek istediğinize emin misiniz?</p>
+
+                <dl class="row">
+                    <dt class="col-sm-4">Ad Soyad</dt>
+                    <dd class="col-sm-8">@Model.AdSoyad</dd>
+                    <dt class="col-sm-4">Uzmanlık Alanı</dt>
+                    <dd class="col-sm-8">@Model.UzmanlikAlani</dd>
+                    <dt class="col-sm-4">Mesai Saatleri</dt>
+                    <dd class="col-sm-8">@Model.MesaiBaslangic.ToString(@"hh\:mm") - @Model.MesaiBitis.ToString(@"hh\:mm")</dd>
+                    <dt class="col-sm-4">Klinik</dt>
+                    <dd class="col-sm-8">@Model.Klinik?.Ad</dd>
+                    <dt class="col-sm-4">Giriş Hesabı</dt>
+                    <dd class="col-sm-8">@(Model.ApplicationUser?.Email ?? "Hesap yok")</dd>
+                </dl>
+
+                @if (Model.ApplicationUser != null)
+                {
+                    <div class="alert alert-info small">
+                        Not: Veteriner kaydı silinir ancak bağlı giriş hesabı silinmez.
+                    </div>
+                }
+
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
