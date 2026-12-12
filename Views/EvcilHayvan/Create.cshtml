@@ -1,0 +1,26 @@
+@model VeterinerKlinikSistemi.Models.EvcilHayvan
+@{
+    ViewData["Title"] = "Yeni Evcil Hayvan Ekle";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="card-title mb-4">Yeni Evcil Hayvan Ekle</h3>
+                <form asp-action="Create" method="post">
+                    <partial name="_Form" model="Model" />
+
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

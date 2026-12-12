@@ -1,0 +1,50 @@
+@model VeterinerKlinikSistemi.Models.EvcilHayvan
+@{
+    ViewData["Title"] = "Evcil Hayvan Sil";
+    bool aktifRandevuVar = ViewBag.AktifRandevuVar == true;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card border-danger shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="card-title text-danger mb-3">Evcil Hayvan Sil</h3>
+                <p>Aşağıdaki evcil hayvan kaydını silmek istediğinize emin misiniz?</p>
+
+                @if (aktifRandevuVar)
+                {
+                    <div class="alert alert-warning">
+                        <strong>Uyarı:</strong> Bu evcil hayvana ait aktif veya onay bekleyen randevu bulunduğu için silme işlemi yapılamaz.
+                    </div>
+                }
+
+                <dl class="row">
+                    <dt class="col-sm-4">Ad</dt>
+                    <dd class="col-sm-8">@Model.Ad</dd>
+
+                    <dt class="col-sm-4">Tür / Irk</dt>
+                    <dd class="col-sm-8">@Model.Tur @(string.IsNullOrWhiteSpace(Model.Irk) ? "" : $"- {Model.Irk}")</dd>
+
+                    <dt class="col-sm-4">Cinsiyet</dt>
+                    <dd class="col-sm-8">@Model.Cinsiyet</dd>
+
+                    <dt class="col-sm-4">Doğum Tarihi</dt>
+                    <dd class="col-sm-8">@(Model.DogumTarihi.HasValue ? Model.DogumTarihi.Value.ToString("dd.MM.yyyy") : "-")</dd>
+
+                    <dt class="col-sm-4">Kilo</dt>
+                    <dd class="col-sm-8">@(Model.Kilo.HasValue ? $"{Model.Kilo.Value:0.#} kg" : "-")</dd>
+
+                    <dt class="col-sm-4">Kayıt Sayıları</dt>
+                    <dd class="col-sm-8">@Model.AsiKayitlari.Count Aşı, @Model.Randevular.Count Randevu</dd>
+                </dl>
+
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-danger" disabled="@(aktifRandevuVar ? "disabled" : null)">
+                        Evet, Sil
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,95 @@
+@model IEnumerable<VeterinerKlinikSistemi.Models.EvcilHayvan>
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım";
+    var bugun = DateTime.Today;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Evcil Hayvanlarım</h2>
+        <small class="text-muted">Kayıtlı evcil hayvanlarınızı yönetebilir ve aşı takvimlerini inceleyebilirsiniz.</small>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Evcil Hayvan Ekle</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Henüz kayıtlı bir evcil hayvanınız bulunmuyor. Yeni kayıt eklemek için yukarıdaki butonu kullanabilirsiniz.
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var hayvan in Model)
+        {
+            // Yaklasan (15 gun icinde) veya tarihi gecmis asi var mi?
+            var yaklasanAsiSayisi = hayvan.AsiKayitlari.Count(a =>
+                a.SonrakiDozTarihi.HasValue && a.SonrakiDozTarihi.Value.Date <= bugun.AddDays(15));
+
+            // Yas hesaplama (dogum tarihi girilmisse)
+            string yasBilgisi = "-";
+            if (hayvan.DogumTarihi.HasValue)
+            {
+                var toplamGun = (bugun - hayvan.DogumTarihi.Value.Date).Days;
+                if (toplamGun >= 365)
+                {
+                    yasBilgisi = $"{toplamGun / 365} yaş ({hayvan.DogumTarihi.Value:dd.MM.yyyy})";
+                }
+                else if (toplamGun >= 30)
+                {
+                    yasBilgisi = $"{toplamGun / 30} aylık ({hayvan.DogumTarihi.Value:dd.MM.yyyy})";
+                }
+                else
+                {
+                    yasBilgisi = $"{Math.Max(toplamGun, 0)} günlük ({hayvan.DogumTarihi.Value:dd.MM.yyyy})";
+                }
+            }
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-semibold">@hayvan.Ad</h5>
+                        <span class="badge bg-primary">@hayvan.Tur</span>
+                    </div>
+                    <div class="card-body">
+                        @if (yaklasanAsiSayisi > 0)
+                        {
+                            <div class="alert alert-warning py-2 px-3 small mb-3">
+                                <strong>Aşı Uyarısı:</strong> @yaklasanAsiSayisi adet yaklaşan veya süresi gelmiş aşı bulunuyor.
+                            </div>
+                        }
+
+                        <dl class="row mb-3 small">
+                            <dt class="col-5 text-muted">Irk</dt>
+                            <dd class="col-7">@(string.IsNullOrWhiteSpace(hayvan.Irk) ? "-" : hayvan.Irk)</dd>
+
+                            <dt class="col-5 text-muted">Cinsiyet</dt>
+                            <dd class="col-7">@hayvan.Cinsiyet</dd>
+
+                            <dt class="col-5 text-muted">Yaş / Doğum</dt>
+                            <dd class="col-7">@yasBilgisi</dd>
+
+                            <dt class="col-5 text-muted">Kilo</dt>
+                            <dd class="col-7">@(hayvan.Kilo.HasValue ? $"{hayvan.Kilo.Value:0.#} kg" : "-")</dd>
+                        </dl>
+
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-info text-dark">Aşı Kaydı: @hayvan.AsiKayitlari.Count</span>
+                            <span class="badge bg-secondary">Randevu: @hayvan.Randevular.Count</span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white d-flex justify-content-between gap-2">
+                        <a asp-action="Details" asp-route-id="@hayvan.Id" class="btn btn-sm btn-outline-primary">
+                            Detay / Aşı Takvimi
+                        </a>
+                        <div>
+                            <a asp-action="Edit" asp-route-id="@hayvan.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@hayvan.Id" class="btn btn-sm btn-danger">Sil</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

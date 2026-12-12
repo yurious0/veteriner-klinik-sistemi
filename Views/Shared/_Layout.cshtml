@@ -27,6 +27,14 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
                         </li>
 
+                        @* Musteri menusu sadece Musteri rolundeki kullanicilara gorunur *@
+                        @if (User.IsInRole("Musteri"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-primary fw-semibold" asp-area="" asp-controller="EvcilHayvan" asp-action="Index">Evcil Hayvanlarım</a>
+                            </li>
+                        }
+
                         @* Yonetim menusu sadece Admin rolundeki kullanicilara gorunur *@
                         @if (User.IsInRole("Admin"))
                         {
