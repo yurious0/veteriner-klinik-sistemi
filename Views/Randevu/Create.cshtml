@@ -1,0 +1,175 @@
+@model VeterinerKlinikSistemi.Models.ViewModels.RandevuOlusturViewModel
+@using VeterinerKlinikSistemi.Models
+@{
+    ViewData["Title"] = "Yeni Randevu Al";
+    bool evcilHayvanVar = ViewBag.EvcilHayvanVar is bool varMi && varMi;
+    var veterinerListesi = ViewBag.VeterinerListesi as List<Veteriner> ?? new List<Veteriner>();
+    var hizmetListesi = ViewBag.HizmetListesi as List<Hizmet> ?? new List<Hizmet>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Yeni Randevu Al</h2>
+        <small class="text-muted">Evcil hayvanınız için uygun tarih, saat, veteriner ve hizmeti seçerek randevu oluşturabilirsiniz.</small>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">Randevularıma Dön</a>
+</div>
+
+@if (!evcilHayvanVar)
+{
+    <div class="alert alert-warning d-flex justify-content-between align-items-center">
+        <div>
+            <strong>Evcil Hayvan Kaydı Bulunamadı!</strong>
+            Randevu alabilmek için önce sistemde kayıtlı en az bir evcil hayvanınız olmalıdır.
+        </div>
+        <a asp-controller="EvcilHayvan" asp-action="Create" class="btn btn-warning btn-sm fw-semibold">
+            + Evcil Hayvan Ekle
+        </a>
+    </div>
+}
+
+<div class="row g-4">
+    <!-- Sol Taraf: Randevu Olusturma Formu -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Randevu Bilgileri</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="EvcilHayvanId" class="form-label fw-semibold"></label>
+                        <select asp-for="EvcilHayvanId" asp-items="ViewBag.EvcilHayvanlar" class="form-select">
+                            <option value="">-- Evcil Hayvan Seçiniz --</option>
+                        </select>
+                        <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="VeterinerId" class="form-label fw-semibold"></label>
+                        <select asp-for="VeterinerId" asp-items="ViewBag.Veterinerler" class="form-select">
+                            <option value="">-- Veteriner Hekim Seçiniz --</option>
+                        </select>
+                        <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="HizmetId" class="form-label fw-semibold"></label>
+                        <select asp-for="HizmetId" asp-items="ViewBag.Hizmetler" class="form-select">
+                            <option value="">-- Hizmet Seçiniz --</option>
+                        </select>
+                        <span asp-validation-for="HizmetId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="RandevuTarihi" class="form-label fw-semibold"></label>
+                            <input asp-for="RandevuTarihi" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                            <span asp-validation-for="RandevuTarihi" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="BaslangicSaati" class="form-label fw-semibold"></label>
+                            <input asp-for="BaslangicSaati" type="time" class="form-control" />
+                            <span asp-validation-for="BaslangicSaati" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="SikayetNotu" class="form-label fw-semibold"></label>
+                        <textarea asp-for="SikayetNotu" rows="3" class="form-control"
+                                  placeholder="Varsa evcil hayvanınızın şikayetini veya belirtmek istediğiniz notu yazabilirsiniz..."></textarea>
+                        <span asp-validation-for="SikayetNotu" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary" disabled="@(!evcilHayvanVar)">
+                            Randevu Oluştur
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sag Taraf: Veteriner Mesai Saatleri ve Hizmet Bilgileri Yardimci Alani -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0 fw-semibold">Aktif Veterinerler ve Mesai Saatleri</h6>
+            </div>
+            <div class="card-body p-0">
+                @if (!veterinerListesi.Any())
+                {
+                    <p class="text-muted small p-3 mb-0">Şu anda aktif veteriner bulunmamaktadır.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var vet in veterinerListesi)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="fw-semibold">@vet.AdSoyad</div>
+                                    <div class="text-muted">@vet.UzmanlikAlani</div>
+                                    @if (vet.Klinik != null)
+                                    {
+                                        <div class="text-muted">
+                                            Klinik: @vet.Klinik.Ad (@vet.Klinik.AcilisSaati.ToString(@"hh\:mm") - @vet.Klinik.KapanisSaati.ToString(@"hh\:mm"))
+                                        </div>
+                                    }
+                                </div>
+                                <span class="badge bg-info text-dark">
+                                    @vet.MesaiBaslangic.ToString(@"hh\:mm") - @vet.MesaiBitis.ToString(@"hh\:mm")
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h6 class="mb-0 fw-semibold">Hizmet Süreleri ve Ücretleri</h6>
+            </div>
+            <div class="card-body p-0">
+                @if (!hizmetListesi.Any())
+                {
+                    <p class="text-muted small p-3 mb-0">Henüz tanımlı hizmet bulunmamaktadır.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var hizmet in hizmetListesi)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold">@hizmet.Ad</div>
+                                    @if (!string.IsNullOrWhiteSpace(hizmet.Aciklama))
+                                    {
+                                        <div class="text-muted">@hizmet.Aciklama</div>
+                                    }
+                                </div>
+                                <div class="text-end text-nowrap ms-2">
+                                    <span class="badge bg-secondary">@hizmet.SureDakika dk</span>
+                                    <div class="fw-semibold text-primary mt-1">@hizmet.Ucret.ToString("N2") ₺</div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+            <div class="card-footer bg-white small text-muted">
+                Randevu bitiş saati, seçilen hizmetin süresine göre otomatik hesaplanır ve mesai/çakışma kontrolü yapılır.
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,115 @@
+@model IEnumerable<VeterinerKlinikSistemi.Models.Randevu>
+@using VeterinerKlinikSistemi.Models
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Randevularım</h2>
+        <small class="text-muted">Evcil hayvanlarınız için aldığınız tüm randevuları görüntüleyebilir ve yönetebilirsiniz.</small>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Randevu Al</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Henüz kayıtlı bir randevunuz bulunmuyor. Yeni bir randevu oluşturmak için yukarıdaki <strong>+ Yeni Randevu Al</strong> butonunu kullanabilirsiniz.
+    </div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Saat Aralığı</th>
+                            <th>Evcil Hayvan</th>
+                            <th>Veteriner</th>
+                            <th>Hizmet</th>
+                            <th>Ücret / Süre</th>
+                            <th class="text-center">Durum</th>
+                            <th class="text-end">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var randevu in Model)
+                        {
+                            // Duruma gore Bootstrap rozet rengi ve Turkce etiket
+                            var (rozetSinifi, durumEtiketi) = randevu.Durum switch
+                            {
+                                RandevuDurumu.Beklemede => ("bg-warning text-dark", "Beklemede"),
+                                RandevuDurumu.Onaylandi => ("bg-primary", "Onaylandı"),
+                                RandevuDurumu.Tamamlandi => ("bg-success", "Tamamlandı"),
+                                RandevuDurumu.IptalEdildi => ("bg-danger", "İptal Edildi"),
+                                _ => ("bg-secondary", randevu.Durum.ToString())
+                            };
+
+                            bool iptalEdilebilir = randevu.Durum != RandevuDurumu.Tamamlandi
+                                                && randevu.Durum != RandevuDurumu.IptalEdildi;
+
+                            <tr>
+                                <td class="fw-semibold">@randevu.RandevuTarihi.ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    @randevu.BaslangicSaati.ToString(@"hh\:mm") - @randevu.BitisSaati.ToString(@"hh\:mm")
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@(randevu.EvcilHayvan?.Ad ?? "-")</div>
+                                    @if (!string.IsNullOrWhiteSpace(randevu.EvcilHayvan?.Tur))
+                                    {
+                                        <small class="text-muted">@randevu.EvcilHayvan.Tur</small>
+                                    }
+                                </td>
+                                <td>
+                                    <div>@(randevu.Veteriner?.AdSoyad ?? "-")</div>
+                                    @if (!string.IsNullOrWhiteSpace(randevu.Veteriner?.UzmanlikAlani))
+                                    {
+                                        <small class="text-muted">@randevu.Veteriner.UzmanlikAlani</small>
+                                    }
+                                </td>
+                                <td>
+                                    <div>@(randevu.Hizmet?.Ad ?? "-")</div>
+                                    @if (!string.IsNullOrWhiteSpace(randevu.SikayetNotu))
+                                    {
+                                        <small class="text-muted d-block">Not: @randevu.SikayetNotu</small>
+                                    }
+                                </td>
+                                <td>
+                                    @if (randevu.Hizmet != null)
+                                    {
+                                        <div>@randevu.Hizmet.Ucret.ToString("N2") ₺</div>
+                                        <small class="text-muted">@randevu.Hizmet.SureDakika dk</small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge @rozetSinifi">@durumEtiketi</span>
+                                </td>
+                                <td class="text-end">
+                                    @if (iptalEdilebilir)
+                                    {
+                                        <form asp-action="IptalEt" asp-route-id="@randevu.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
