@@ -38,6 +38,14 @@
                             </li>
                         }
 
+                        @* Veteriner menusu sadece Veteriner rolundeki kullanicilara gorunur *@
+                        @if (User.IsInRole("Veteriner"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-success fw-semibold" asp-area="" asp-controller="VeterinerPanel" asp-action="Index">Veteriner Paneli</a>
+                            </li>
+                        }
+
                         @* Yonetim menusu sadece Admin rolundeki kullanicilara gorunur *@
                         @if (User.IsInRole("Admin"))
                         {

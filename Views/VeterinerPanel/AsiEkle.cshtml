@@ -1,0 +1,86 @@
+@model VeterinerKlinikSistemi.Models.ViewModels.AsiKaydiEkleViewModel
+@using VeterinerKlinikSistemi.Models
+@{
+    ViewData["Title"] = "Yeni Aşı Kaydı Ekle";
+    var hayvan = ViewBag.EvcilHayvan as EvcilHayvan;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="mb-0">Yeni Aşı Kaydı Ekle</h2>
+            @if (Model.RandevuId.HasValue)
+            {
+                <a asp-action="MuayeneDetay" asp-route-id="@Model.RandevuId.Value" class="btn btn-outline-secondary">
+                    Muayene Detayına Dön
+                </a>
+            }
+            else
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary">Randevulara Dön</a>
+            }
+        </div>
+
+        @if (hayvan != null)
+        {
+            <div class="alert alert-light border mb-3">
+                <strong>Hasta:</strong> @hayvan.Ad (@hayvan.Tur@(string.IsNullOrWhiteSpace(hayvan.Irk) ? "" : $" - {hayvan.Irk}"))
+                <span class="mx-2">|</span>
+                <strong>Sahip:</strong> @(hayvan.Sahip?.AdSoyad ?? "-")
+            </div>
+        }
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form asp-action="AsiEkle" method="post">
+                    <input type="hidden" asp-for="EvcilHayvanId" />
+                    <input type="hidden" asp-for="RandevuId" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="AsiAdi" class="form-label fw-semibold"></label>
+                        <input asp-for="AsiAdi" class="form-control" placeholder="Örn: Karma Aşı, Kuduz Aşısı, Lösemi Aşısı" />
+                        <span asp-validation-for="AsiAdi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="UygulamaTarihi" class="form-label fw-semibold"></label>
+                            <input asp-for="UygulamaTarihi" class="form-control" type="date" />
+                            <span asp-validation-for="UygulamaTarihi" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="SonrakiDozTarihi" class="form-label fw-semibold"></label>
+                            <input asp-for="SonrakiDozTarihi" class="form-control" type="date" />
+                            <span asp-validation-for="SonrakiDozTarihi" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Notlar" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Notlar" class="form-control" rows="3"
+                                  placeholder="Aşı markası, doz bilgisi veya yan etki notu..."></textarea>
+                        <span asp-validation-for="Notlar" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        @if (Model.RandevuId.HasValue)
+                        {
+                            <a asp-action="MuayeneDetay" asp-route-id="@Model.RandevuId.Value" class="btn btn-outline-secondary">İptal</a>
+                        }
+                        else
+                        {
+                            <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                        }
+                        <button type="submit" class="btn btn-success">Aşı Kaydını Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

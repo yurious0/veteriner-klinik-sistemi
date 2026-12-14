@@ -1,0 +1,215 @@
+@model VeterinerKlinikSistemi.Models.Randevu
+@using VeterinerKlinikSistemi.Models
+@{
+    ViewData["Title"] = $"Muayene Detayı - {Model.EvcilHayvan?.Ad ?? "Hasta"}";
+    var hayvan = Model.EvcilHayvan;
+    var bugun = DateTime.Today;
+
+    var (rozetSinifi, durumEtiketi) = Model.Durum switch
+    {
+        RandevuDurumu.Beklemede => ("bg-warning text-dark", "Beklemede"),
+        RandevuDurumu.Onaylandi => ("bg-primary", "Onaylandı"),
+        RandevuDurumu.Tamamlandi => ("bg-success", "Tamamlandı"),
+        RandevuDurumu.IptalEdildi => ("bg-danger", "İptal Edildi"),
+        _ => ("bg-secondary", Model.Durum.ToString())
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Muayene Detayı</h2>
+        <small class="text-muted">
+            @Model.RandevuTarihi.ToString("dd.MM.yyyy") |
+            @Model.BaslangicSaati.ToString(@"hh\:mm") - @Model.BitisSaati.ToString(@"hh\:mm") |
+            @(Model.Hizmet?.Ad ?? "-")
+        </small>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge @rozetSinifi fs-6">@durumEtiketi</span>
+        <a asp-action="Index" class="btn btn-outline-secondary">Randevulara Dön</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- 1) Evcil Hayvan ve Sahip Bilgi Karti -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Hasta ve Sahip Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                @if (hayvan != null)
+                {
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <strong class="text-muted d-block small">Hasta Adı</strong>
+                            <span class="fs-5 fw-semibold">@hayvan.Ad</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <strong class="text-muted d-block small">Tür / Irk</strong>
+                            <span>@hayvan.Tur @(string.IsNullOrWhiteSpace(hayvan.Irk) ? "" : $"- {hayvan.Irk}")</span>
+                        </div>
+                        <div class="col-sm-4">
+                            <strong class="text-muted d-block small">Cinsiyet</strong>
+                            <span>@hayvan.Cinsiyet</span>
+                        </div>
+                        <div class="col-sm-4">
+                            <strong class="text-muted d-block small">Doğum Tarihi</strong>
+                            <span>@(hayvan.DogumTarihi.HasValue ? hayvan.DogumTarihi.Value.ToString("dd.MM.yyyy") : "-")</span>
+                        </div>
+                        <div class="col-sm-4">
+                            <strong class="text-muted d-block small">Kilo</strong>
+                            <span>@(hayvan.Kilo.HasValue ? $"{hayvan.Kilo.Value:0.#} kg" : "-")</span>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="row g-2">
+                        <div class="col-sm-6">
+                            <strong class="text-muted d-block small">Hayvan Sahibi</strong>
+                            <span>@(hayvan.Sahip?.AdSoyad ?? "-")</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <strong class="text-muted d-block small">Telefon</strong>
+                            <span>@(string.IsNullOrWhiteSpace(hayvan.Sahip?.PhoneNumber) ? "-" : hayvan.Sahip.PhoneNumber)</span>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Evcil hayvan bilgisi bulunamadı.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- 2) Musteri Sikayeti ve Veteriner Muayene Notu Formu -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Muayene Notu</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong class="text-muted d-block small">Müşterinin Şikayet Notu</strong>
+                    <div class="p-2 bg-light border rounded">
+                        @(string.IsNullOrWhiteSpace(Model.SikayetNotu) ? "Müşteri tarafından şikayet notu girilmemiş." : Model.SikayetNotu)
+                    </div>
+                </div>
+
+                <form asp-action="MuayeneDetay" asp-route-id="@Model.Id" method="post">
+                    <div class="mb-3">
+                        <label for="veterinerNotu" class="form-label fw-semibold">Veteriner Hekim Muayene Notu</label>
+                        <textarea id="veterinerNotu" name="veterinerNotu" class="form-control" rows="4"
+                                  maxlength="500"
+                                  placeholder="Teşhis, uygulanan tedavi, reçete veya takip önerilerini yazınız...">@Model.VeterinerNotu</textarea>
+                        <div class="form-text">En fazla 500 karakter girebilirsiniz.</div>
+                    </div>
+
+                    @if (Model.Durum != RandevuDurumu.Tamamlandi && Model.Durum != RandevuDurumu.IptalEdildi)
+                    {
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="tamamlandiOlarakIsaretle"
+                                   name="tamamlandiOlarakIsaretle" value="true" checked />
+                            <label class="form-check-label" for="tamamlandiOlarakIsaretle">
+                                Kaydederken randevuyu <strong>Tamamlandı</strong> olarak işaretle
+                            </label>
+                        </div>
+                    }
+
+                    <button type="submit" class="btn btn-success">Muayene Notunu Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3) Evcil Hayvanin Mevcut Asi Gecmisi -->
+<div class="card shadow-sm">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0 d-inline">Aşı Geçmişi</h5>
+            <span class="badge bg-info text-dark ms-2">@(hayvan?.AsiKayitlari.Count ?? 0) Kayıt</span>
+        </div>
+        @if (hayvan != null)
+        {
+            <a asp-action="AsiEkle"
+               asp-route-evcilHayvanId="@hayvan.Id"
+               asp-route-randevuId="@Model.Id"
+               class="btn btn-sm btn-primary">
+                + Yeni Aşı Kaydı Ekle
+            </a>
+        }
+    </div>
+    <div class="card-body">
+        @if (hayvan == null || !hayvan.AsiKayitlari.Any())
+        {
+            <div class="alert alert-secondary mb-0">
+                Bu evcil hayvan için henüz kayıtlı aşı bilgisi bulunmuyor.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Aşı Adı</th>
+                            <th>Uygulama Tarihi</th>
+                            <th>Sonraki Doz Tarihi</th>
+                            <th>Notlar</th>
+                            <th class="text-center">Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var asi in hayvan.AsiKayitlari)
+                        {
+                            string satirSinifi = "";
+                            string asiRozet = "bg-secondary";
+                            string asiDurum = "Tek Doz";
+
+                            if (asi.SonrakiDozTarihi.HasValue)
+                            {
+                                var kalanGun = (asi.SonrakiDozTarihi.Value.Date - bugun).Days;
+                                if (kalanGun < 0)
+                                {
+                                    satirSinifi = "table-danger";
+                                    asiRozet = "bg-danger";
+                                    asiDurum = $"Süresi Geçti ({Math.Abs(kalanGun)} gün)";
+                                }
+                                else if (kalanGun == 0)
+                                {
+                                    satirSinifi = "table-danger";
+                                    asiRozet = "bg-danger";
+                                    asiDurum = "Bugün Yapılmalı";
+                                }
+                                else if (kalanGun <= 15)
+                                {
+                                    satirSinifi = "table-warning";
+                                    asiRozet = "bg-warning text-dark";
+                                    asiDurum = $"Yaklaşıyor ({kalanGun} gün kaldı)";
+                                }
+                                else
+                                {
+                                    asiRozet = "bg-success";
+                                    asiDurum = "Güncel";
+                                }
+                            }
+
+                            <tr class="@satirSinifi">
+                                <td class="fw-semibold">@asi.AsiAdi</td>
+                                <td>@asi.UygulamaTarihi.ToString("dd.MM.yyyy")</td>
+                                <td>@(asi.SonrakiDozTarihi.HasValue ? asi.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy") : "-")</td>
+                                <td>@(string.IsNullOrWhiteSpace(asi.Notlar) ? "-" : asi.Notlar)</td>
+                                <td class="text-center">
+                                    <span class="badge @asiRozet">@asiDurum</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

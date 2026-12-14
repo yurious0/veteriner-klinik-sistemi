@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Veteriner Profili Bulunamadı";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="card border-warning shadow-sm">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">Veteriner Profili Eşleştirilmemiş</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">
+                    Giriş yaptığınız <strong>@User.Identity?.Name</strong> hesabı <strong>Veteriner</strong> rolüne sahip,
+                    ancak sistemde bu hesaba bağlı bir veteriner hekim profili bulunamadı.
+                </p>
+                <p class="text-muted mb-4">
+                    Lütfen sistem yöneticisi (Admin) ile iletişime geçerek veteriner profilinizin hesabınızla eşleştirilmesini talep ediniz.
+                </p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Ana Sayfaya Dön</a>
+            </div>
+        </div>
+    </div>
+</div>
