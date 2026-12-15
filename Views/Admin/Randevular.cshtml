@@ -1,0 +1,160 @@
+@model IEnumerable<VeterinerKlinikSistemi.Models.Randevu>
+@using VeterinerKlinikSistemi.Models
+@{
+    ViewData["Title"] = "Tüm Randevular";
+    string seciliDurum = ViewBag.SeciliDurum as string ?? "Tumu";
+    string? seciliTarih = ViewBag.SeciliTarih as string;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h2 class="mb-0">
+            <i class="bi bi-calendar2-week text-danger me-2"></i>Tüm Randevular
+        </h2>
+        <small class="text-muted">Sistemdeki tüm randevuları durum ve tarihe göre filtreleyip takip edebilirsiniz.</small>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Yönetim Paneline Dön
+    </a>
+</div>
+
+<!-- Filtreleme Formu -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form asp-action="Randevular" method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="durum" class="form-label fw-semibold">Randevu Durumu</label>
+                <select id="durum" name="durum" class="form-select">
+                    <option value="Tumu" selected="@(seciliDurum == "Tumu")">Tümü</option>
+                    <option value="Beklemede" selected="@(seciliDurum == "Beklemede")">Beklemede</option>
+                    <option value="Onaylandi" selected="@(seciliDurum == "Onaylandi")">Onaylandı</option>
+                    <option value="Tamamlandi" selected="@(seciliDurum == "Tamamlandi")">Tamamlandı</option>
+                    <option value="IptalEdildi" selected="@(seciliDurum == "IptalEdildi")">İptal Edildi</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="tarih" class="form-label fw-semibold">Randevu Tarihi</label>
+                <input type="date" id="tarih" name="tarih" value="@seciliTarih" class="form-control" />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i> Filtrele
+                </button>
+                <a asp-action="Randevular" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle me-1"></i> Temizle
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Randevu Tablosu -->
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle me-1"></i> Seçili filtrelere uygun randevu kaydı bulunamadı.
+    </div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Listelenen Randevu Sayısı</span>
+            <span class="badge bg-dark">@Model.Count() kayıt</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tarih / Saat</th>
+                            <th>Evcil Hayvan</th>
+                            <th>Hayvan Sahibi</th>
+                            <th>Veteriner &amp; Klinik</th>
+                            <th>Hizmet</th>
+                            <th class="text-center">Durum</th>
+                            <th class="text-end">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var randevu in Model)
+                        {
+                            var (rozetSinifi, durumEtiketi) = randevu.Durum switch
+                            {
+                                RandevuDurumu.Beklemede => ("bg-warning text-dark", "Beklemede"),
+                                RandevuDurumu.Onaylandi => ("bg-primary", "Onaylandı"),
+                                RandevuDurumu.Tamamlandi => ("bg-success", "Tamamlandı"),
+                                RandevuDurumu.IptalEdildi => ("bg-danger", "İptal Edildi"),
+                                _ => ("bg-secondary", randevu.Durum.ToString())
+                            };
+
+                            bool iptalEdilebilir = randevu.Durum == RandevuDurumu.Beklemede
+                                                || randevu.Durum == RandevuDurumu.Onaylandi;
+
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@randevu.RandevuTarihi.ToString("dd.MM.yyyy")</div>
+                                    <small class="text-muted">
+                                        @randevu.BaslangicSaati.ToString(@"hh\:mm") - @randevu.BitisSaati.ToString(@"hh\:mm")
+                                    </small>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@(randevu.EvcilHayvan?.Ad ?? "-")</div>
+                                    <small class="text-muted">
+                                        @(randevu.EvcilHayvan?.Tur ?? "-")
+                                        @if (!string.IsNullOrWhiteSpace(randevu.EvcilHayvan?.Irk))
+                                        {
+                                            <span>/ @randevu.EvcilHayvan.Irk</span>
+                                        }
+                                    </small>
+                                </td>
+                                <td>
+                                    <div>@(randevu.EvcilHayvan?.Sahip?.AdSoyad ?? "-")</div>
+                                    <small class="text-muted">
+                                        @(string.IsNullOrWhiteSpace(randevu.EvcilHayvan?.Sahip?.PhoneNumber)
+                                            ? (randevu.EvcilHayvan?.Sahip?.Email ?? "-")
+                                            : randevu.EvcilHayvan.Sahip.PhoneNumber)
+                                    </small>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@(randevu.Veteriner?.AdSoyad ?? "-")</div>
+                                    <small class="text-muted">
+                                        @(randevu.Veteriner?.Klinik?.Ad ?? "-")
+                                    </small>
+                                </td>
+                                <td>
+                                    <div>@(randevu.Hizmet?.Ad ?? "-")</div>
+                                    @if (randevu.Hizmet != null)
+                                    {
+                                        <small class="text-muted">@randevu.Hizmet.SureDakika dk · @randevu.Hizmet.Ucret.ToString("N2") ₺</small>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge @rozetSinifi">@durumEtiketi</span>
+                                </td>
+                                <td class="text-end">
+                                    @if (iptalEdilebilir)
+                                    {
+                                        <form asp-action="RandevuIptal" method="post" class="d-inline"
+                                              onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="id" value="@randevu.Id" />
+                                            <input type="hidden" name="durum" value="@seciliDurum" />
+                                            <input type="hidden" name="tarih" value="@seciliTarih" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-x-lg me-1"></i>İptal Et
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

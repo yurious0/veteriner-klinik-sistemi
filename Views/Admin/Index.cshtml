@@ -61,33 +61,43 @@
 <!-- Yonetim sayfalarina hizli gecis kartlari -->
 <h4 class="mb-3">Hızlı Erişim</h4>
 <div class="row g-3">
-    <div class="col-md-4">
+    <div class="col-md-6 col-lg-3">
         <div class="card shadow-sm h-100">
             <div class="card-body">
-                <h5 class="card-title">Klinikler</h5>
-                <p class="card-text text-muted">Klinik bilgilerini ve çalışma saatlerini yönetin.</p>
+                <h5 class="card-title"><i class="bi bi-hospital text-primary me-1"></i> Klinikler</h5>
+                <p class="card-text text-muted small">Klinik bilgilerini ve çalışma saatlerini yönetin.</p>
                 <a asp-controller="Klinik" asp-action="Index" class="btn btn-outline-primary btn-sm">Listele</a>
                 <a asp-controller="Klinik" asp-action="Create" class="btn btn-primary btn-sm">Yeni Klinik</a>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-6 col-lg-3">
         <div class="card shadow-sm h-100">
             <div class="card-body">
-                <h5 class="card-title">Hizmetler</h5>
-                <p class="card-text text-muted">Muayene, aşı, kısırlaştırma gibi hizmetleri yönetin.</p>
+                <h5 class="card-title"><i class="bi bi-clipboard2-heart text-success me-1"></i> Hizmetler</h5>
+                <p class="card-text text-muted small">Muayene, aşı, kısırlaştırma gibi hizmetleri yönetin.</p>
                 <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-success btn-sm">Listele</a>
                 <a asp-controller="Hizmet" asp-action="Create" class="btn btn-success btn-sm">Yeni Hizmet</a>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-6 col-lg-3">
         <div class="card shadow-sm h-100">
             <div class="card-body">
-                <h5 class="card-title">Veterinerler</h5>
-                <p class="card-text text-muted">Hekimleri, uzmanlık alanlarını ve mesai saatlerini yönetin.</p>
+                <h5 class="card-title"><i class="bi bi-person-badge text-info me-1"></i> Veterinerler</h5>
+                <p class="card-text text-muted small">Hekimleri, uzmanlık alanlarını ve mesai saatlerini yönetin.</p>
                 <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-info btn-sm">Listele</a>
                 <a asp-controller="Veteriner" asp-action="Create" class="btn btn-info btn-sm">Yeni Veteriner</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card shadow-sm h-100 border-danger-subtle">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-calendar2-week text-danger me-1"></i> Tüm Randevular</h5>
+                <p class="card-text text-muted small">Sistemdeki tüm randevuları görüntüleyin, filtreleyin ve yönetin.</p>
+                <a asp-controller="Admin" asp-action="Randevular" class="btn btn-danger btn-sm">Tüm Randevular</a>
+                <a asp-controller="Admin" asp-action="Randevular" asp-route-durum="Beklemede" class="btn btn-outline-warning text-dark btn-sm">Bekleyenler</a>
             </div>
         </div>
     </div>
