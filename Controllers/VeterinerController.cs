@@ -71,6 +71,16 @@ namespace VeterinerKlinikSistemi.Controllers
                 await YeniHesapBilgileriniKontrolEt(yeniHesapEmail!, yeniHesapSifre);
             }
 
+            if (mevcutHesapSecildi)
+            {
+                bool baskasinaBagli = await _context.Veterinerler
+                    .AnyAsync(v => v.ApplicationUserId == veteriner.ApplicationUserId);
+                if (baskasinaBagli)
+                {
+                    ModelState.AddModelError(nameof(veteriner.ApplicationUserId), "Bu hesap başka bir veterinere bağlı.");
+                }
+            }
+
             if (!ModelState.IsValid)
             {
                 await ListeleriHazirla(veteriner.KlinikId, veteriner.ApplicationUserId);
