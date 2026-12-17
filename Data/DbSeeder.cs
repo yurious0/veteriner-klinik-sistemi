@@ -37,7 +37,12 @@ namespace VeterinerKlinikSistemi.Data
                 await userManager.DeleteAsync(eskiAdmin);
             }
 
-            var admin = await KullaniciOlustur(userManager, "b241210073@sakarya.edu.tr", "saü", "Sistem Yoneticisi", "Admin");
+            var admin = await KullaniciOlustur(userManager, "b241210073@sakarya.edu.tr", "sau", "Sistem Yoneticisi", "Admin");
+            // Mevcut veritabaninda eski "saü" sifresi kaldiysa yeni "sau" sifresine guncelle
+            if (await userManager.CheckPasswordAsync(admin, "saü"))
+            {
+                await userManager.ChangePasswordAsync(admin, "saü", "sau");
+            }
             var vetKullanici = await KullaniciOlustur(userManager, "vet@klinik.com", "Vet123", "Dr. Ayse Yilmaz", "Veteriner");
             var musteri = await KullaniciOlustur(userManager, "musteri@klinik.com", "Musteri123", "Mehmet Demir", "Musteri");
 
