@@ -346,17 +346,11 @@ Uygulamanın temel ekranlarına ait görüntüler `docs/screenshots/` dizininde 
 * **Ana Sayfa Vitrini:**
   ![Ana Sayfa](docs/screenshots/anasayfa.png)
 
-* **Müşteri Randevu Oluşturma Ekranı:**
-  ![Randevu Oluştur](docs/screenshots/randevu-olustur.png)
+* **Müşteri Randevu Ekranı:**
+  ![Randevu Ekranı](docs/screenshots/randevu.png)
 
-* **Evcil Hayvan ve Aşı Takvimi:**
-  ![Aşı Takvimi](docs/screenshots/asi-takvimi.png)
-
-* **Veteriner Hekim Paneli:**
-  ![Veteriner Paneli](docs/screenshots/veteriner-paneli.png)
-
-* **Admin Yönetim Paneli (Dashboard):**
-  ![Admin Paneli](docs/screenshots/admin-paneli.png)
+* **Admin Yönetim Paneli:**
+  ![Admin Paneli](docs/screenshots/admin.png)
 
 * **MCP Inspector Test Ekranı:**
-  ![MCP Inspector](docs/screenshots/mcp-inspector.png)
+  ![MCP Inspector](docs/screenshots/mcp.png)
